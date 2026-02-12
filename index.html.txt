@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Колесо фортуны</title>
+    <style>
+        body { 
+            text-align: center; 
+            background: linear-gradient(45deg, #1a1a2e, #16213e); 
+            color: white; 
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        h1 {
+            font-size: 48px;
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
+            margin-top: 0;
+        }
+        canvas { 
+            border-radius: 50%; 
+            border: 8px solid #ffd700; 
+            background: white; 
+            max-width: 90vw;
+            box-shadow: 0 0 50px rgba(255,215,0,0.3);
+        }
+        button { 
+            background: linear-gradient(45deg, #ffd700, #ffed4e); 
+            border: none; 
+            padding: 18px 60px; 
+            font-size: 28px; 
+            font-weight: bold;
+            border-radius: 50px; 
+            margin: 30px; 
+            cursor: pointer; 
+            color: #1a1a2e;
+            border: 3px solid white;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 30px rgba(255,215,0,0.5);
+        }
+        button:hover { 
+            transform: scale(1.1); 
+            box-shadow: 0 0 50px rgba(255,215,0,0.8);
+        }
+        #result { 
+            font-size: 36px; 
+            font-weight: bold; 
+            background: rgba(0,0,0,0.7); 
+            padding: 20px 40px; 
+            border-radius: 50px; 
+            margin-top: 20px;
+            border: 3px solid #ffd700;
+            text-shadow: 0 0 15px rgba(255,215,0,0.5);
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .subtitle {
+            color: #ffd700;
+            font-size: 20px;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎡 КОЛЕСО ФОРТУНЫ 🎡</h1>
+    <div class="subtitle">Крути и выигрывай!</div>
+    
+    <canvas id="wheel" width="600" height="600"></canvas>
+    
+    <button onclick="spinWheel()">
+        🎲 КРУТИТЬ! 🎲
+    </button>
+    
+    <div id="result">
+        👇 ЖМИ НА КНОПКУ 👇
+    </div>
+
+    <script>
+        const prizes = [
+            "🍎 МАКБУК",
+            "📱 АЙФОН 15",
+            "🎧 ЭЙРПОДСЫ",
+            "⌚ APPLE WATCH",
+            "🎮 ПРИСТАВКА",
+            "👟 КРОССОВКИ",
+            "🧥 ХУДИ",
+            "🎁 СЮРПРИЗ"
+        ];
+
+        const colors = ["#FF6B6B", "#4ECDC4", "#FFB347", "#A06AB4", "#FF8C42", "#6B5B95", "#88B04B", "#F7C35C"];
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+        let spinning = false;
+
+        function drawWheel() {
+            const segmentAngle = (Math.PI * 2) / prizes.length;
+            
+            for (let i = 0; i < prizes.length; i++) {
+                const start = i * segmentAngle + angle;
+                const end = start + segmentAngle;
+                
+                ctx.beginPath();
+                ctx.moveTo(300, 300);
+                ctx.arc(300, 300, 250, start, end);
+                ctx.closePath();
+                ctx.fillStyle = colors[i];
+                ctx.fill();
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                ctx.save();
+                ctx.translate(300, 300);
+                ctx.rotate(start + segmentAngle/2);
+                ctx.textAlign = "center";
+                ctx.font = "bold 18px Arial";
+                ctx.fillStyle = "white";
+                ctx.shadowColor = "black";
+                ctx.shadowBlur = 4;
+                ctx.fillText(prizes[i], 200, 10);
+                ctx.restore();
+            }
+            
+            ctx.beginPath();
+            ctx.arc(300, 300, 25, 0, 2 * Math.PI);
+            ctx.fillStyle = "#333";
+            ctx.fill();
+            ctx.strokeStyle = "#ffd700";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function spinWheel() {
+            if (spinning) return;
+            spinning = true;
+            
+            const spins = 15;
+            const target = angle + (spins * 2 * Math.PI) + (Math.random() * 2 * Math.PI);
+            const startAngle = angle;
+            const startTime = performance.now();
+            
+            function animate(time) {
+                const progress = Math.min((time - startTime) / 4000, 1);
+                angle = startAngle + (target - startAngle) * (1 - Math.pow(1 - progress, 3));
+                drawWheel();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    spinning = false;
+                    showResult();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function showResult() {
+            let normalizedAngle = angle % (Math.PI * 2);
+            if (normalizedAngle < 0) normalizedAngle += (Math.PI * 2);
+            
+            const segmentAngle = (Math.PI * 2) / prizes.length;
+            let index = Math.floor((normalizedAngle + segmentAngle/2) % (Math.PI * 2) / segmentAngle);
+            
+            document.getElementById('result').innerHTML = "🎉 " + prizes[index] + " 🎉";
+        }
+
+        drawWheel();
+    </script>
+</body>
+</html>
