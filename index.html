@@ -82,14 +82,14 @@
 
     <script>
         const prizes = [
-            "🍎 МАКБУК",
-            "📱 АЙФОН 15",
-            "🎧 ЭЙРПОДСЫ",
-            "⌚ APPLE WATCH",
-            "🎮 ПРИСТАВКА",
-            "👟 КРОССОВКИ",
-            "🧥 ХУДИ",
-            "🎁 СЮРПРИЗ"
+            "👅 Марго оближет пятки",
+            "🎤 Алла научит петь сирень",
+            "🌲 Лера научит жить по тайгинским понятиям",
+            "🤵 Лиза сделает Артемия руководом ориги",
+            "📚 Леша придет на пары",
+            "🙏 Глеб сделает предложение Лизе",
+            "👑 Юля пригласит Марка Волка быть гг",
+            "🕊️ Артемий научит петь файнд ер дримс кам тру"
         ];
 
         const colors = ["#FF6B6B", "#4ECDC4", "#FFB347", "#A06AB4", "#FF8C42", "#6B5B95", "#88B04B", "#F7C35C"];
@@ -99,6 +99,8 @@
         let spinning = false;
 
         function drawWheel() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
             const segmentAngle = (Math.PI * 2) / prizes.length;
             
             for (let i = 0; i < prizes.length; i++) {
@@ -119,11 +121,17 @@
                 ctx.translate(300, 300);
                 ctx.rotate(start + segmentAngle/2);
                 ctx.textAlign = "center";
-                ctx.font = "bold 18px Arial";
+                ctx.font = "bold 12px Arial";
                 ctx.fillStyle = "white";
                 ctx.shadowColor = "black";
                 ctx.shadowBlur = 4;
-                ctx.fillText(prizes[i], 200, 10);
+                
+                let text = prizes[i];
+                if (text.length > 20) {
+                    ctx.font = "bold 10px Arial";
+                }
+                
+                ctx.fillText(text, 170, 8);
                 ctx.restore();
             }
             
